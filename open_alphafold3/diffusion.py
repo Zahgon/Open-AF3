@@ -58,25 +58,7 @@ class GeneticDiffusionModuleBlock(nn.Module):
             torch.Tensor: Output tensor of shape (batch_size, num_atoms, channels) with
                         denoised atom coordinates.
         """
-        batch_size, num_nodes, num_nodes_two, num_features = x.shape
-        noisy_x = x.clone()
-
-        for step in range(self.num_diffusion_steps):
-            # Generate noise scaled by the noise level for the current step
-            noise_level = self.noise_scale[step]
-            noise = torch.randn_like(x) * noise_level
-
-            # Add noise to the input
-            noisy_x = x + noise
-
-            # Predict and denoise the noisy input
-            noisy_x = self.prediction_network(noisy_x)
-
-        if self.training and ground_truth is not None:
-            loss = F.mse_loss(noisy_x, ground_truth)
-            return noisy_x, loss
-
-        return noisy_x
+        pass
 
 
 class GeneticDiffusion(nn.Module):
@@ -133,14 +115,7 @@ class GeneticDiffusion(nn.Module):
             Tuple[Tensor, Tensor]: Output tensor and loss tensor.
 
         """
-        if ground_truth is True:
-            for layer in self.layers:
-                x = layer(x, ground_truth)
-            return x
-        else:
-            for layer in self.layers:
-                x = layer(x)
-            return x
+        pass
 
 
 # # Example usage
