@@ -150,27 +150,7 @@ class AxialAttention(nn.Module):
             global_query_attn (bool, optional): Whether to perform global query attention. Defaults to False.
             **kwargs: Additional keyword arguments for the Attention module.
         """
-        super().__init__()
-        assert not (
-            not row_attn and not col_attn
-        ), "row or column attention must be turned on"
-
-        self.row_attn = row_attn
-        self.col_attn = col_attn
-        self.global_query_attn = global_query_attn
-
-        self.norm = nn.LayerNorm(dim)
-
-        self.attn = Attention(dim=dim, heads=heads, **kwargs)
-
-        self.edges_to_attn_bias = (
-            nn.Sequential(
-                nn.Linear(dim, heads, bias=False),
-                Rearrange("b i j h -> b h i j"),
-            )
-            if accept_edges
-            else None
-        )
+        pass
 
     def forward(
         self,
@@ -194,35 +174,7 @@ class AxialAttention(nn.Module):
 
 class TriangleMultiplicativeModule(nn.Module):
     def __init__(self, *, dim, hidden_dim=None, mix="ingoing"):
-        super().__init__()
-        assert mix in {
-            "ingoing",
-            "outgoing",
-        }, "mix must be either ingoing or outgoing"
-
-        hidden_dim = default(hidden_dim, dim)
-        self.norm = nn.LayerNorm(dim)
-
-        self.left_proj = nn.Linear(dim, hidden_dim)
-        self.right_proj = nn.Linear(dim, hidden_dim)
-
-        self.left_gate = nn.Linear(dim, hidden_dim)
-        self.right_gate = nn.Linear(dim, hidden_dim)
-        self.out_gate = nn.Linear(dim, hidden_dim)
-
-        # initialize all gating to be identity
-
-        for gate in (self.left_gate, self.right_gate, self.out_gate):
-            nn.init.constant_(gate.weight, 0.0)
-            nn.init.constant_(gate.bias, 1.0)
-
-        if mix == "outgoing":
-            self.mix_einsum_eq = "... i k d, ... j k d -> ... i j d"
-        elif mix == "ingoing":
-            self.mix_einsum_eq = "... k j d, ... k i d -> ... i j d"
-
-        self.to_out_norm = nn.LayerNorm(hidden_dim)
-        self.to_out = nn.Linear(hidden_dim, dim)
+        pass
 
     def forward(self, x, mask=None):
         pass
